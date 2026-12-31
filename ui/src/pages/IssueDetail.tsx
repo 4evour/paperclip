@@ -419,6 +419,7 @@ import {
   buildIssueThreadInteractionSummary,
 } from "../lib/issue-thread-interactions";
 import { chatSidebarDocumentHash, resolveIssueDocumentDeepLink, sameIssueDocumentHash } from "../lib/issue-document-deep-link";
+import { readChatPanelTabFromSearch } from "../lib/chat-tab-url";
 import {
   buildIssueSiblingNavigation,
   shouldRenderRichSubIssuesSection,
@@ -4142,6 +4143,31 @@ export function TaskDetailSurface({ conversation, tasksTab, embeddedPanel }: {
     }
     setPanelVisible(true);
   }, [issue?.id, setPanelVisible, suppressPanelUntilPlan, takePage]);
+  const chatTabUrlSyncEnabled = Boolean(conversation) && !isEmbeddedPanel && !behindPage;
+  const chatTabDeepLink = useMemo(
+    () => (chatTabUrlSyncEnabled ? readChatPanelTabFromSearch(location.search) : null),
+    [chatTabUrlSyncEnabled, location.search],
+  );
+  const handledChatTabSearchRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!chatTabUrlSyncEnabled || !chatTabDeepLink) {
+      handledChatTabSearchRef.current = null;
+      return;
+    }
+    const key = `${issue?.id ?? conversation?.agent.id ?? ""}:${location.search}`;
+    if (handledChatTabSearchRef.current === key) return;
+    handledChatTabSearchRef.current = key;
+    if (isMobile) setMobilePropsOpen(true);
+    else openTaskSidePanel();
+  }, [
+    chatTabUrlSyncEnabled,
+    chatTabDeepLink,
+    issue?.id,
+    conversation?.agent.id,
+    location.search,
+    isMobile,
+    openTaskSidePanel,
+  ]);
   const handleAttachmentOpened = useCallback(() => setOpenAttachment(null), []);
   const handleRecordOpened = useCallback(() => setOpenRecord(null), []);
   const handleOpenRecordInPanel = useCallback((id: string, title?: string) => {
@@ -6595,12 +6621,14 @@ export function TaskDetailSurface({ conversation, tasksTab, embeddedPanel }: {
   }), [feedbackVotes, feedbackDataSharingPreference, mentionOptions, externalObjectsState.isEnabled,
     externalObjectsState.markdownReferences, uploadAttachment.mutateAsync, feedbackVoteMutation.mutateAsync, agentMap, userProfileMap]);
 
-  const [desktopPanelActivated, setDesktopPanelActivated] = useState(panelVisible);
+  const [desktopPanelActivated, setDesktopPanelActivated] = useState(
+    () => panelVisible || Boolean(chatTabDeepLink),
+  );
   useEffect(() => {
-    if (panelVisible && !desktopPanelActivated) {
+    if ((panelVisible || chatTabDeepLink) && !desktopPanelActivated) {
       setDesktopPanelActivated(true);
     }
-  }, [panelVisible, desktopPanelActivated]);
+  }, [panelVisible, chatTabDeepLink, desktopPanelActivated]);
 
   const { data: embeddedPlanDocument } = useIssuePlanDocument(isEmbeddedPanel ? panelIssue?.id : null);
   const onSubPanelContextChange = embeddedPanel?.onSubPanelContextChange;
@@ -6787,6 +6815,7 @@ export function TaskDetailSurface({ conversation, tasksTab, embeddedPanel }: {
           key={panelIssue.id}
           {...sharedProps}
           showDocumentSourceTask={persistedAgentChat}
+          syncTabToUrl={chatTabUrlSyncEnabled}
           onArtifactVisibilityChange={persistedAgentChat ? setPanelShowsArtifact : undefined}
           accountScope={taskPanelAccountScope}
           fileTabsEnabled={fileViewerEnabled}
@@ -6835,6 +6864,7 @@ export function TaskDetailSurface({ conversation, tasksTab, embeddedPanel }: {
     panelChildIssues,
     panelIssue,
     persistedAgentChat,
+    chatTabUrlSyncEnabled,
     setPanelShowsArtifact,
     suppressPanelUntilPlan,
     relationIssueLinkState,
@@ -9410,6 +9440,7 @@ export function TaskDetailSurface({ conversation, tasksTab, embeddedPanel }: {
                 key={`${issue.id}:mobile`}
                 issue={issue}
                 showDocumentSourceTask={persistedAgentChat}
+                syncTabToUrl={chatTabUrlSyncEnabled}
                 accountScope={taskPanelAccountScope}
                 childIssues={childIssues}
                 issueLinkState={
