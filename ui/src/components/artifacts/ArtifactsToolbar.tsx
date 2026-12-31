@@ -64,15 +64,44 @@ export interface ArtifactsToolbarProps {
   /** Replaces the kind filter row (Artifacts V1 shows its own view tabs). */
   filters?: ReactNode;
   viewControls?: ReactNode;
+  /** Compact spacing and search copy for narrower side panels. */
+  compact?: boolean;
+  searchLabel?: string;
+  searchPlaceholder?: string;
 }
 
 /** Shared shipped Artifacts controls. Canonical proposal: Components / Toolbars / Artifacts. */
-export function ArtifactsToolbar({ query: draftQuery, onQueryChange: setDraftQuery, groupBy, onGroupByChange: selectGroupBy, kind, onKindChange: selectKind, filters, viewControls }: ArtifactsToolbarProps) {
+export function ArtifactsToolbar({
+  query: draftQuery,
+  onQueryChange: setDraftQuery,
+  groupBy,
+  onGroupByChange: selectGroupBy,
+  kind,
+  onKindChange: selectKind,
+  filters,
+  viewControls,
+  compact = false,
+  searchLabel = "Search library",
+  searchPlaceholder = "Search library…",
+}: ArtifactsToolbarProps) {
   const grouping = groupBy !== "none";
   return (
-    <div data-canonical-toolbar="artifacts" role="toolbar" aria-label="Library controls" className="flex flex-col items-start gap-4">
-      <div className="design-toolbar-controls flex w-full flex-wrap items-center gap-4">
-        <ToolbarSearch expandable query={draftQuery} onQueryChange={setDraftQuery} label="Search library" placeholder="Search library…" clearLabel="Clear library search" />
+    <div
+      data-canonical-toolbar="artifacts"
+      role="toolbar"
+      aria-label="Library controls"
+      className={cn("flex flex-col items-start", compact ? "gap-2.5" : "gap-4")}
+    >
+      <div className={cn(compact ? "flex w-full flex-nowrap items-center gap-2" : "design-toolbar-controls flex w-full flex-wrap items-center gap-4")}>
+        <ToolbarSearch
+          expandable={!compact}
+          query={draftQuery}
+          onQueryChange={setDraftQuery}
+          label={searchLabel}
+          placeholder={searchPlaceholder}
+          clearLabel="Clear library search"
+          className={compact ? "!min-w-0 flex-1" : undefined}
+        />
 
         {viewControls ?? <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -107,7 +136,7 @@ export function ArtifactsToolbar({ query: draftQuery, onQueryChange: setDraftQue
           </DropdownMenuContent>
         </DropdownMenu>}
       </div>
-      {filters ?? <ArtifactKindFilters kind={kind} onKindChange={selectKind} size="standard" />}
+      {filters ?? <ArtifactKindFilters kind={kind} onKindChange={selectKind} size={compact ? "compact" : "standard"} />}
     </div>
   );
 }
