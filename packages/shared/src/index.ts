@@ -444,6 +444,21 @@ export {
   type HumanizableConnection,
 } from "./humanize-connection.js";
 export {
+  classifyToolActionRiskTier,
+  defaultImpactSummary,
+  extractToolActionApprovalMetadata,
+  hasRichToolActionInspectorContent,
+  humanizeToolActionName,
+  isToolGatewayApprovalPayload,
+  looksLikeRawToolSlug,
+  parseToolSlug,
+  type ToolActionApprovalContentPreview,
+  type ToolActionApprovalDiffField,
+  type ToolActionApprovalMetadata,
+  type ToolActionApprovalParameter,
+  type ToolActionApprovalRiskTier,
+} from "./tool-action-approval.js";
+export {
   MCP_CONFIG_HELP_INSTRUCTIONS,
   MCP_CONFIG_HELP_PROMPT,
 } from "./mcp-config-help-prompt.js";
@@ -1741,6 +1756,7 @@ export type {
   ToolActionRequestTaskSummary,
   ToolActionRequestListItem,
   ToolActionRequestsResponse,
+  ApproveToolActionRequestResponse,
   ToolConnectionActivityResponse,
   ToolConnectionTestDecision,
   ToolConnectionTestToolAccess,
@@ -3267,9 +3283,16 @@ export { isAppAggregator, aggregatorManagementUrl, aggregatorAppsSyncSchema, agg
 export * from "./connection-instructions.js";
 export * from "./customer-success.js";
 export {
+  GITHUB_APP_CREDENTIAL_MINTER,
+  buildGitHubAppSettingsUrl,
+  buildGitHubInstallationSettingsUrl,
+  gitHubAppConfigureUrl,
+  isGitHubAppConnection,
   safeGitHubAppInstallUrl,
+  safeGitHubAppSettingsUrl,
   safeGitHubAppUrl,
   safeGitHubInstallationManagementUrl,
+  type GitHubAppConnectionMetadata,
   type GitHubAppOwner,
   type GitHubAppRegistrationInput,
   type GitHubAppCloudState,
